@@ -1,0 +1,99 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Icon from "@/components/Icon.astro";
+
+interface Props {
+  entry: CollectionEntry<"work">;
+  index: number;
+  feature?: boolean;
+}
+
+const { entry, index, feature = false } = Astro.props;
+const { name, summary, client, stack, outcomes, liveUrl } = entry.data;
+
+const metrics = outcomes.filter((o) => o.value).slice(0, 3);
+const fallback = metrics.length === 0 ? outcomes[0] : undefined;
+const shownStack = stack.slice(0, feature ? 6 : 4);
+const hiddenCount = stack.length - shownStack.length;
+const number = String(index + 1).padStart(2, "0");
+const headingId = `work-${entry.id}`;
+---
+
+<article
+  aria-labelledby={headingId}
+  class:list={[
+    "reveal group relative flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-[0_1px_0_0_var(--line-strong),0_12px_32px_-16px_rgb(0_0_0/0.25)] sm:p-7",
+    feature && "md:col-span-2 lg:grid lg:grid-cols-12 lg:gap-10",
+  ]}
+>
+  <div class:list={["flex flex-col", feature && "lg:col-span-7"]}>
+    <p class="flex items-center gap-3 font-mono text-xs text-subtle">
+      <span class="text-accent">{number}</span>
+      <span class="h-px w-6 bg-line-strong" aria-hidden="true"></span>
+      <span class="truncate">{client}</span>
+    </p>
+
+    <h3 id={headingId} class:list={["mt-4 font-semibold tracking-tight", feature ? "text-2xl sm:text-3xl" : "text-xl"]}>
+      <a
+        href={`/work/${entry.id}`}
+        class="after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+      >
+        {name}
+      </a>
+    </h3>
+    <p class:list={["mt-3 leading-relaxed text-muted", feature ? "text-base sm:text-lg" : "text-sm sm:text-base"]}>
+      {summary}
+    </p>
+
+    <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
+      {shownStack.map((tech) => <li class="chip">{tech}</li>)}
+      {hiddenCount > 0 && <li class="chip">+{hiddenCount}</li>}
+    </ul>
+  </div>
+
+  <div class:list={["mt-6 flex flex-1 flex-col justify-end", feature && "lg:col-span-5 lg:mt-0"]}>
+    {
+      metrics.length > 0 && (
+        <dl
+          class:list={[
+            "grid gap-px overflow-hidden rounded-lg border border-line bg-line",
+            feature ? "grid-cols-1 sm:grid-cols-3 lg:grid-cols-1" : metrics.length === 1 ? "grid-cols-1" : "grid-cols-2",
+          ]}
+        >
+          {metrics.map((m, i) => (
+            <div
+              class:list={[
+                "flex flex-col-reverse gap-1 bg-surface-2 p-3.5",
+                !feature && metrics.length === 3 && i === 2 && "col-span-2",
+              ]}
+            >
+              <dt class="text-xs leading-snug text-muted">{m.label}</dt>
+              <dd class="font-mono text-xl font-medium tracking-tight text-fg tabular-nums">{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+    {fallback && <p class="border-l-2 border-accent pl-3 text-sm text-muted">{fallback.label}</p>}
+
+    <div class="mt-6 flex items-center justify-between gap-4 text-sm">
+      <span class="inline-flex items-center gap-1.5 font-medium text-fg">
+        Read case study
+        <Icon name="arrow-right" class="transition-transform duration-200 group-hover:translate-x-0.5" />
+      </span>
+      {
+        liveUrl && (
+          <a
+            href={liveUrl}
+            target="_blank"
+            rel="noopener"
+            class="relative z-10 inline-flex min-h-8 items-center gap-1 font-mono text-xs text-muted hover:text-accent"
+          >
+            Live site <Icon name="arrow-up-right" size={14} />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>

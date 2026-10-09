@@ -1,0 +1,28 @@
+---
+interface Props {
+  index: string;
+  label: string;
+  title: string;
+  id?: string;
+}
+
+const { index, label, title, id } = Astro.props;
+---
+
+<div class="mb-10 grid gap-4 sm:mb-14 lg:grid-cols-12 lg:gap-8">
+  <p class="eyebrow lg:col-span-3 lg:pt-2">
+    <span class="text-accent">{index}</span>
+    <span aria-hidden="true"> / </span>
+    {label}
+  </p>
+  <div class="lg:col-span-9">
+    <h2 id={id} class="text-title font-semibold text-balance">{title}</h2>
+    {
+      Astro.slots.has("default") && (
+        <p class="mt-4 max-w-[62ch] text-base leading-relaxed text-muted sm:text-lg">
+          <slot />
+        </p>
+      )
+    }
+  </div>
+</div>

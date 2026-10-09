@@ -1,0 +1,35 @@
+---
+title: "AI Front Desk — Low-Latency Voice Receptionist"
+name: "AI Front Desk"
+summary: "A real-time voice agent that books, reschedules, and cancels clinic appointments over the phone — with grounded FAQ answers and warm human handoff."
+client: "Healthcare & multi-specialty clinics"
+role: "AI & Telephony Systems Developer"
+status: "Completed & deployed · 46/46 automated tests passing"
+stack: ["Python", "FastAPI", "Twilio API", "WebSockets", "Hybrid RAG", "PostgreSQL"]
+outcomes:
+  - value: "~330ms"
+    label: "speech-to-text processing"
+  - value: "~1.5s"
+    label: "hybrid RAG FAQ turnaround"
+  - value: "7 turns"
+    label: "average voice turns for a completed booking"
+  - label: "Full admin dashboard with real-time call logs and CSV export"
+order: 1
+featured: true
+---
+
+## The problem
+
+Clinic front desks lose dozens of hours every week handling routine calls to book, reschedule, or cancel visits. The result is missed revenue and long hold times for patients.
+
+## The approach
+
+I built a real-time conversational voice agent connected through **Twilio phone pipelines** and **WebRTC browser audio**.
+
+- **Tool calling on live calendar slots**, so the agent only ever offers times that actually exist.
+- **Hybrid RAG** for zero-hallucination FAQ resolution, grounded in the clinic's own knowledge base.
+- **Returning-patient recognition** to skip repeat questions.
+- **Strict 24-hour cancellation policies** enforced in code, not in the prompt.
+- **Warm human handoff** when a caller needs a person.
+
+The system ships with 46 automated tests covering the booking, rescheduling, cancellation, and handoff flows — all passing.

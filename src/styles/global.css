@@ -1,0 +1,299 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* Light is the base; dark applies via the OS preference (no-JS) or    */
+/* an explicit data-theme set by the inline theme script.              */
+/* ------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f3;
+  --fg: #0a0a0b;
+  --muted: #52525b;
+  --subtle: #6b6b74;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --accent: #047857;
+  --accent-bg: #047857;
+  --accent-fg: #ffffff;
+  --accent-soft: rgb(16 185 129 / 0.1);
+  --danger: #b91c1c;
+  --grid-line: rgb(10 10 11 / 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0a0b;
+    --surface: #111113;
+    --surface-2: #18181b;
+    --fg: #fafafa;
+    --muted: #a1a1aa;
+    --subtle: #8a8a93;
+    --line: #1f1f23;
+    --line-strong: #2e2e33;
+    --accent: #10b981;
+    --accent-bg: #10b981;
+    --accent-fg: #04130d;
+    --accent-soft: rgb(16 185 129 / 0.12);
+    --danger: #f87171;
+    --grid-line: rgb(255 255 255 / 0.04);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --subtle: #8a8a93;
+  --line: #1f1f23;
+  --line-strong: #2e2e33;
+  --accent: #10b981;
+  --accent-bg: #10b981;
+  --accent-fg: #04130d;
+  --accent-soft: rgb(16 185 129 / 0.12);
+  --danger: #f87171;
+  --grid-line: rgb(255 255 255 / 0.04);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+}
+
+@theme {
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Fluid display sizes: no breakpoint jumps between 320px and 1440px. */
+  --text-display: clamp(2.5rem, 1.75rem + 3.75vw, 4.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+  --text-title: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.025em;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Metric-matched fallbacks keep layout stable while Geist loads. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 105.29%;
+  ascent-override: 95.45%;
+  descent-override: 28.02%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Courier New"), local("Courier"), local("Liberation Mono");
+  size-adjust: 99.98%;
+  ascent-override: 100.52%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Cross-document view transitions: progressive, zero JS. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Utilities that other rules compose via @apply. */
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,border-color,color,filter,transform] duration-150 ease-out-quart active:translate-y-px;
+}
+
+@utility link {
+  @apply underline decoration-line-strong decoration-1 underline-offset-4 transition-colors duration-150 hover:text-fg hover:decoration-accent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  /* The page "notebook": a centered frame with hairline rails. */
+  .frame {
+    @apply mx-auto w-full max-w-6xl sm:border-x sm:border-line;
+  }
+
+  .gutter {
+    @apply px-4 sm:px-8 lg:px-12;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs tracking-wider text-subtle uppercase;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-md border border-line bg-surface-2 px-2 py-0.5 font-mono text-xs text-muted;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent-bg text-accent-fg hover:brightness-110;
+  }
+
+  .btn-ghost {
+    @apply btn border border-line-strong bg-surface text-fg hover:border-fg/40;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(ellipse 80% 70% at 30% 0%, #000 40%, transparent 100%);
+  }
+
+  .field {
+    @apply block w-full rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-base text-fg transition-colors duration-150 placeholder:text-subtle hover:border-fg/30 focus:border-accent focus:outline-none sm:text-sm;
+  }
+
+  .field:focus-visible {
+    outline: 2px solid var(--accent-soft);
+    outline-offset: 0;
+  }
+
+  /* Long-form case study body rendered from MDX. */
+  .prose-notebook {
+    @apply max-w-[68ch] text-base leading-7 text-muted;
+  }
+  .prose-notebook > * + * {
+    @apply mt-5;
+  }
+  .prose-notebook h2 {
+    @apply mt-12 flex items-baseline gap-3 text-xl font-semibold tracking-tight text-fg first:mt-0;
+  }
+  .prose-notebook h2::before {
+    content: "//";
+    @apply font-mono text-sm font-normal text-accent;
+  }
+  .prose-notebook h3 {
+    @apply mt-8 text-base font-semibold text-fg;
+  }
+  .prose-notebook strong {
+    @apply font-semibold text-fg;
+  }
+  .prose-notebook a {
+    @apply link text-fg;
+  }
+  .prose-notebook ul {
+    @apply space-y-2 pl-0;
+  }
+  .prose-notebook ul > li {
+    @apply relative pl-6;
+  }
+  .prose-notebook ul > li::before {
+    content: "";
+    @apply absolute top-[0.7em] left-1 size-1.5 rounded-full bg-accent;
+  }
+  .prose-notebook code {
+    @apply rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-fg;
+  }
+}
+
+/* Theme toggle shows the icon of the theme you would switch to. */
+.theme-icon-sun {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
+}
+
+/* Browsers without the Popover API: hide the menu rather than show it inline. */
+@supports not selector(:popover-open) {
+  #mobile-nav,
+  .menu-trigger {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: scroll-driven reveal, CSS only, opt-in per element.          */
+/* ------------------------------------------------------------------ */
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}

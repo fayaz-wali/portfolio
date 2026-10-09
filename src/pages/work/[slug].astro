@@ -1,0 +1,202 @@
+---
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/Icon.astro";
+import { profile } from "@/data/site";
+
+export const getStaticPaths = (async () => {
+  const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
+  return work.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      index: i,
+      total: work.length,
+      prev: work[i - 1],
+      next: work[i + 1] ?? work[0],
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<"work">;
+  index: number;
+  total: number;
+  prev?: CollectionEntry<"work">;
+  next: CollectionEntry<"work">;
+}
+
+const { entry, index, total, prev, next } = Astro.props;
+const { title, name, summary, client, role, status, stack, liveUrl, outcomes, cover, coverAlt } = entry.data;
+const { Content } = await render(entry);
+
+const metrics = outcomes.filter((o) => o.value);
+const notes = outcomes.filter((o) => !o.value);
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const meta = [
+  { label: "Client", value: client },
+  { label: "Role", value: role },
+  ...(status ? [{ label: "Status", value: status }] : []),
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  name: title,
+  headline: title,
+  abstract: summary,
+  url: new URL(`/work/${entry.id}`, Astro.site).toString(),
+  keywords: stack.join(", "),
+  creator: { "@type": "Person", name: profile.name, jobTitle: profile.role },
+  ...(liveUrl ? { sameAs: liveUrl } : {}),
+};
+---
+
+<Base title={`${name} — Case study`} description={summary} image={`/og/${entry.id}.png`} type="article" jsonLd={jsonLd}>
+  <article aria-labelledby="cs-title">
+    <header class="relative overflow-hidden border-b border-line">
+      <div class="grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="gutter relative py-10 sm:py-16">
+        <a href="/#work" class="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs text-muted hover:text-fg">
+          <Icon name="arrow-left" size={14} /> All work
+        </a>
+
+        <p class="eyebrow mt-8">
+          <span class="text-accent">Case study {pad(index + 1)}</span>
+          <span aria-hidden="true"> / </span>{pad(total)}
+        </p>
+        <h1 id="cs-title" class="mt-3 max-w-[24ch] text-title font-semibold text-balance">{title}</h1>
+        <p class="mt-5 max-w-[62ch] text-base leading-relaxed text-pretty text-muted sm:text-lg">{summary}</p>
+
+        <dl class="mt-10 grid overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4" style="gap:1px">
+          {
+            meta.map((m) => (
+              <div class="bg-surface p-4">
+                <dt class="eyebrow">{m.label}</dt>
+                <dd class="mt-1.5 text-sm">{m.value}</dd>
+              </div>
+            ))
+          }
+          {
+            liveUrl && (
+              <div class="bg-surface p-4">
+                <dt class="eyebrow">Live site</dt>
+                <dd class="mt-1.5 text-sm">
+                  <a href={liveUrl} target="_blank" rel="noopener" class="link inline-flex items-center gap-1 text-fg">
+                    {new URL(liveUrl).hostname}
+                    <Icon name="arrow-up-right" size={14} />
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+
+        <ul class="mt-6 flex flex-wrap gap-1.5" aria-label="Tech stack">
+          {stack.map((tech) => <li class="chip">{tech}</li>)}
+        </ul>
+      </div>
+    </header>
+
+    {
+      cover && (
+        <div class="gutter border-b border-line py-10">
+          <Image
+            src={cover}
+            alt={coverAlt ?? ""}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 1152px) 1056px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="w-full rounded-xl border border-line"
+          />
+        </div>
+      )
+    }
+
+    <section class="border-b border-line" aria-labelledby="outcomes-title">
+      <div class="gutter py-12 sm:py-16">
+        <h2 id="outcomes-title" class="eyebrow">Outcomes</h2>
+        {
+          metrics.length > 0 && (
+            <dl
+              class:list={[
+                "mt-5 grid overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2",
+                metrics.length >= 3 && "lg:grid-cols-3",
+              ]}
+              style="gap:1px"
+            >
+              {metrics.map((m) => (
+                <div class="flex flex-col-reverse gap-2 bg-surface p-5 sm:p-6">
+                  <dt class="text-sm leading-snug text-muted">{m.label}</dt>
+                  <dd class="font-mono text-3xl font-medium tracking-tight tabular-nums sm:text-4xl">{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+        {
+          notes.length > 0 && (
+            <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+              {notes.map((n) => (
+                <li class="flex gap-3 rounded-lg border border-line p-4 text-sm leading-relaxed">
+                  <Icon name="check" size={16} class="mt-0.5 shrink-0 text-accent" />
+                  {n.label}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </section>
+
+    <div class="gutter py-12 sm:py-16 lg:grid lg:grid-cols-12 lg:gap-8">
+      <div class="prose-notebook lg:col-span-9 lg:col-start-4">
+        <Content />
+      </div>
+    </div>
+
+    <nav aria-label="More case studies" class="grid border-t border-line sm:grid-cols-2">
+      {
+        prev ? (
+          <a href={`/work/${prev.id}`} class="group flex flex-col gap-1 p-6 transition-colors hover:bg-surface sm:p-8">
+            <span class="inline-flex items-center gap-1.5 font-mono text-xs text-subtle">
+              <Icon name="arrow-left" size={14} /> Previous
+            </span>
+            <span class="font-medium group-hover:text-accent">{prev.data.name}</span>
+          </a>
+        ) : (
+          <a href="/#work" class="group flex flex-col gap-1 p-6 transition-colors hover:bg-surface sm:p-8">
+            <span class="inline-flex items-center gap-1.5 font-mono text-xs text-subtle">
+              <Icon name="arrow-left" size={14} /> Back
+            </span>
+            <span class="font-medium group-hover:text-accent">All work</span>
+          </a>
+        )
+      }
+      <a
+        href={`/work/${next.id}`}
+        class="group flex flex-col items-end gap-1 border-t border-line p-6 text-right transition-colors hover:bg-surface sm:border-t-0 sm:border-l sm:p-8"
+      >
+        <span class="inline-flex items-center gap-1.5 font-mono text-xs text-subtle">
+          Next <Icon name="arrow-right" size={14} />
+        </span>
+        <span class="font-medium group-hover:text-accent">{next.data.name}</span>
+      </a>
+    </nav>
+
+    <section class="border-t border-line" aria-labelledby="cta-title">
+      <div class="gutter flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between sm:py-16">
+        <div>
+          <h2 id="cta-title" class="text-xl font-semibold tracking-tight sm:text-2xl">Need something similar?</h2>
+          <p class="mt-2 text-muted">{profile.availability} — {profile.availabilityDetail}.</p>
+        </div>
+        <a href="/#contact" class="btn-primary shrink-0">Start a project <Icon name="arrow-right" /></a>
+      </div>
+    </section>
+  </article>
+</Base>

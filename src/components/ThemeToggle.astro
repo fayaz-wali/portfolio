@@ -1,0 +1,40 @@
+---
+import Icon from "@/components/Icon.astro";
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="inline-flex size-9 items-center justify-center rounded-lg border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg"
+  aria-label="Switch to dark theme"
+>
+  <Icon name="moon" class="theme-icon-moon" />
+  <Icon name="sun" class="theme-icon-sun" />
+</button>
+
+<script>
+  const root = document.documentElement;
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const current = () => root.dataset.theme ?? (dark.matches ? "dark" : "light");
+
+  const sync = () => {
+    const next = current() === "dark" ? "light" : "dark";
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+      btn.setAttribute("aria-label", `Switch to ${next} theme`);
+    });
+  };
+
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = current() === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch {}
+      sync();
+    });
+  });
+
+  dark.addEventListener("change", sync);
+  sync();
+</script>

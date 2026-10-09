@@ -1,0 +1,12 @@
+---
+import StatusPage from "@/components/StatusPage.astro";
+import { profile } from "@/data/site";
+---
+
+<StatusPage title="Message not sent" eyebrow="Message not sent" heading="Something went wrong." ok={false}>
+  <p>
+    Your message didn't go through — usually a missing field or a temporary hiccup. You can try again, or email me
+    directly at <a href={`mailto:${profile.email}`} class="link text-fg">{profile.email}</a>.
+  </p>
+  <a slot="actions" href="/#contact" class="btn-ghost">Try again</a>
+</StatusPage>

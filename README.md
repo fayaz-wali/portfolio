@@ -1,113 +1,66 @@
-# 🚀 3D Developer Portfolio
+# Fayaz Wali — Portfolio
 
-A modern, animated 3D developer portfolio built with React, Three.js, TailwindCSS, and motion effects — designed to help you stand out and showcase your skills creatively.
+Personal site for Fayaz Wali, Full-Stack & Autonomous AI Systems Engineer.
 
-![3d Portfolio Screenshot GitHub](https://github.com/user-attachments/assets/9b0ed20e-074e-4f2a-81d8-20c9da751e9e)
+Built with **Astro 5** and **Tailwind CSS v4**. Every page is prerendered to static HTML. Nothing ships to the browser except a few tiny inline scripts (theme toggle, copy-email, mobile menu close, and contact-form enhancement), and the site works without them.
 
----
+## Quick start
 
-## 📚 Table of Contents
-
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [Assets](#-assets)
-- [Contact Me](#-contact-me)
-- [Suggestions or Feedback](#-suggestions-or-feedback)
-- [Like This Project?](#-like-this-project)
-
----
-
-## ✨ Features
-
-- 🔥 3D visuals powered by **React Three Fiber** and **Drei**
-- ⚡ Smooth transitions and scroll-based animations using **Framer Motion**
-- 🎨 Clean, responsive UI with **TailwindCSS**
-- 💌 Working contact form using **EmailJS**
-- 🧱 Beautiful UI enhancements with **Aceternity UI** and **Magic UI**
-- 🚀 Lightning-fast development with **Vite**
-
----
-
-## 🛠 Tech Stack
-
-| Tech              | Description                           |
-|-------------------|---------------------------------------|
-| React             | Front-end JavaScript library          |
-| Vite              | Fast bundler and dev environment      |
-| TailwindCSS       | Utility-first CSS framework           |
-| React Three Fiber | 3D rendering with Three.js in React   |
-| Drei              | Helpers and abstractions for R3F      |
-| Framer Motion     | Animation library for React           |
-| EmailJS           | Form handling and email integration   |
-| Aceternity UI     | Custom UI components                  |
-| Magic UI          | Prebuilt UI elements and design extras|
-
----
-
-## 📁 Project Structure
-
-```bash
-├── public/
-│   ├── assets/             # Images, textures, models
-│   ├── models/             # 3D Astronaut model
-│   └── vite.svg
-├── src/
-│   ├── components/         # Reusable components
-│   ├── constants/          # Reusable datas
-│   ├── sections/           # Portfolio sections (Hero, About, etc.)
-│   ├── App.jsx             # Main app file
-│   ├── index.css           # Tailwind css
-│   └── main.jsx            # Entry point
-├── tailwind.config.js
-└── vite.config.js
-```
-
----
-
-## 🚀 Getting Started
-1. Clone the Repository
-```bash
-git clone 
-cd Portfolio
-```
-2. Install Dependencies
 ```bash
 npm install
+npm run dev        # http://localhost:4321
+npm run build      # astro check + production build (.vercel/output)
 ```
-3. Run the Development Server
-```bash
-npm run dev
+
+Requires Node 20.3+.
+
+## Project layout
+
 ```
-The app will be available at http://localhost:5173.
+src/
+  content/work/*.mdx     Case studies (one file per project)
+  content.config.ts      Case-study schema (validated at build time)
+  data/site.ts           Profile, socials, experience, stack, testimonial
+  layouts/Base.astro     <head>, SEO and Open Graph tags, theme bootstrap, header and footer
+  components/            Header, Footer, WorkCard, ContactForm, Icon, …
+  pages/
+    index.astro          Home page (hero, work, experience, stack, testimonial, contact)
+    work/[slug].astro    Case-study template
+    api/contact.ts       Contact form handler (the only server route)
+    og/[slug].png.ts     Social preview images, rendered at build time
+    robots.txt.ts
+  styles/global.css      Design tokens (light and dark), components, motion
+```
 
----
+## Editing content
 
-## 🔗 Assets
-Assets used in the project can be found [here](https://github.com/user-attachments/files/19820923/public.zip)
+- **Profile copy, experience, stack, testimonial:** edit `src/data/site.ts`.
+- **Hide a social link:** leave its `href` empty. The Upwork link is empty until you add your profile URL.
+- **Add a case study:** create `src/content/work/<slug>.mdx` with the same frontmatter as the existing files. `order` controls position; the first one is the large featured card. Outcomes with a `value` are shown as headline metrics.
+- **Add a screenshot:** put the image next to the MDX file and set `cover: ./my-shot.png` and `coverAlt: "…"`. It's converted to responsive AVIF/WebP automatically.
 
----
+## Contact form
 
-## 📬 Contact Me
-[![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://www.instagram.com/waali_shams/) 
-[![Static Badge](https://img.shields.io/badge/Youtube-%23FF0033?style=flat&logo=youtube)](https://www.youtube.com/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fayaz-wali-b5763b350/) 
+The form posts to `/api/contact`, which validates the input, drops honeypot submissions, rejects cross-site posts, and sends the message through [Resend](https://resend.com) using `fetch` (no SDK). Without JavaScript the browser follows a redirect to `/contact/sent` or `/contact/error`. With JavaScript the result appears inline.
 
----
+Set these environment variables (see `.env.example`):
 
-## 💡 Suggestions or Feedback?
-<br/>
-👉 What should I build next?
+| Variable             | Purpose                                                        |
+| -------------------- | -------------------------------------------------------------- |
+| `RESEND_API_KEY`     | Required to send mail. Without it the form returns a friendly error. |
+| `CONTACT_TO_EMAIL`   | Inbox that receives messages (default `fayazwali.dev@gmail.com`). |
+| `CONTACT_FROM_EMAIL` | Sender address. Must be on a domain you have verified in Resend. |
+| `SITE_URL`           | Canonical origin, e.g. `https://fayazwali.dev`.                |
 
-- A beautiful Landing Page
+## Deploying to Vercel
 
-- A complete E-commerce site
+1. Import the repository in Vercel. It detects Astro automatically.
+2. Add the environment variables above.
+3. Attach your domain and set `SITE_URL` to it. Until then, canonical URLs and the sitemap use Vercel's production URL.
 
-- A fun App Clone (YouTube, Netflix, etc.)
+## Performance notes
 
-Or another interactive Portfolio
-
-Let me know!
-
----
+- No client-side framework, animation library, or icon font. Icons are inline SVGs rendered at build time.
+- Geist and Geist Mono are self-hosted, subset, and preloaded. Metric-matched fallback fonts keep layout shift at or near zero while they load.
+- CSS is inlined (about 8 KB gzipped). The home page is about 19 KB gzipped in total, before fonts.
+- Motion is CSS only: scroll-driven reveals where the browser supports them, and cross-document view transitions. All of it is disabled when the visitor prefers reduced motion.

@@ -1,0 +1,46 @@
+---
+import Icon from "@/components/Icon.astro";
+import { activeSocials, profile } from "@/data/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div class="frame gutter flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <div class="space-y-1">
+      <p class="text-sm font-medium">© {year} {profile.name}</p>
+      <p class="font-mono text-xs text-subtle">Static HTML · Astro + Tailwind CSS · no client-side framework</p>
+    </div>
+    <ul class="flex items-center gap-1" aria-label="Elsewhere">
+      <li>
+        <a
+          href={`mailto:${profile.email}`}
+          class="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          aria-label="Email"
+        >
+          <Icon name="mail" size={18} />
+        </a>
+      </li>
+      {
+        activeSocials.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              rel="me noopener"
+              target="_blank"
+              class="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              aria-label={`${s.label} (opens in a new tab)`}
+            >
+              <Icon name={s.icon} size={18} />
+            </a>
+          </li>
+        ))
+      }
+      <li class="ml-2 border-l border-line pl-3">
+        <a href="#main" class="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted hover:text-fg">
+          Back to top <Icon name="arrow-up" size={14} />
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>
