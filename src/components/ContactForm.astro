@@ -8,7 +8,7 @@ import { profile } from "@/data/site";
   to /contact/sent or /contact/error. With JS, the script below submits in
   place and reports the result in a live region.
 -->
-<form method="post" action="/api/contact" class="grid gap-5" data-contact-form>
+<form method="post" action="/api/contact" class="grid gap-5" data-contact-form data-fallback-email={profile.email}>
   <div class="grid gap-5 sm:grid-cols-2">
     <div>
       <label for="cf-name" class="mb-1.5 block text-sm font-medium">Name</label>
@@ -61,32 +61,88 @@ import { profile } from "@/data/site";
     </button>
   </div>
 
-  <p role="status" aria-live="polite" class="min-h-5 text-sm empty:hidden" data-form-status></p>
+  <p
+    role="status"
+    aria-live="polite"
+    class="rounded-lg border px-3.5 py-2.5 text-sm empty:hidden"
+    data-form-status
+  ></p>
 </form>
 
 <script>
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+
   if (form) {
+    // Handle validation uniformly in JS when enhanced; native validation remains the no-JS fallback.
+    form.noValidate = true;
+
     const status = form.querySelector<HTMLElement>("[data-form-status]")!;
     const button = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const label = form.querySelector<HTMLElement>("[data-submit-label]")!;
+    const nameInput = form.querySelector<HTMLInputElement>("#cf-name")!;
+    const emailInput = form.querySelector<HTMLInputElement>("#cf-email")!;
+    const messageInput = form.querySelector<HTMLTextAreaElement>("#cf-message")!;
+    const fallbackEmail = form.dataset.fallbackEmail ?? "";
+
+    const SUCCESS_CLASSES = ["border-accent/30", "bg-accent-soft", "text-accent"];
+    const ERROR_CLASSES = ["border-danger/30", "bg-danger/10", "text-danger"];
+
+    const clearStatus = () => {
+      status.textContent = "";
+      status.classList.remove(...SUCCESS_CLASSES, ...ERROR_CLASSES);
+    };
 
     const show = (message: string, ok: boolean) => {
       status.textContent = message;
+      status.classList.toggle("border-accent/30", ok);
+      status.classList.toggle("bg-accent-soft", ok);
       status.classList.toggle("text-accent", ok);
+      status.classList.toggle("border-danger/30", !ok);
+      status.classList.toggle("bg-danger/10", !ok);
       status.classList.toggle("text-danger", !ok);
+    };
+
+    const fields = [nameInput, emailInput, messageInput];
+    fields.forEach((field) => {
+      field.addEventListener("input", () => {
+        field.removeAttribute("aria-invalid");
+        if (status.classList.contains("text-danger")) clearStatus();
+      });
+    });
+
+    const validate = (): { field: HTMLInputElement | HTMLTextAreaElement; message: string } | null => {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!name || name.length > 100) {
+        return { field: nameInput, message: "Please enter your name (up to 100 characters)." };
+      }
+      if (!EMAIL_RE.test(email) || email.length > 200) {
+        return { field: emailInput, message: "Please enter a valid email address." };
+      }
+      if (message.length < 10 || message.length > 5000) {
+        return { field: messageInput, message: "Please write a message between 10 and 5,000 characters." };
+      }
+      return null;
     };
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
+      fields.forEach((f) => f.removeAttribute("aria-invalid"));
+
+      const invalid = validate();
+      if (invalid) {
+        invalid.field.setAttribute("aria-invalid", "true");
+        invalid.field.focus();
+        show(invalid.message, false);
         return;
       }
 
       button.disabled = true;
       label.textContent = "Sending…";
-      status.textContent = "";
+      clearStatus();
 
       try {
         const res = await fetch(form.action, {
@@ -99,10 +155,16 @@ import { profile } from "@/data/site";
           form.reset();
           show("Thanks — your message is in. I'll reply by email.", true);
         } else {
-          show(data.error ?? "Something went wrong. Please email me directly.", false);
+          show(
+            data.error ?? `Something went wrong. Please email me directly${fallbackEmail ? ` at ${fallbackEmail}` : ""}.`,
+            false,
+          );
         }
       } catch {
-        show("Network error. Please try again, or email me directly.", false);
+        show(
+          `Network error. Please try again, or email me directly${fallbackEmail ? ` at ${fallbackEmail}` : ""}.`,
+          false,
+        );
       } finally {
         button.disabled = false;
         label.textContent = "Send message";

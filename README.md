@@ -48,7 +48,7 @@ Set these environment variables (see `.env.example`):
 | Variable             | Purpose                                                        |
 | -------------------- | -------------------------------------------------------------- |
 | `RESEND_API_KEY`     | Required to send mail. Without it the form returns a friendly error. |
-| `CONTACT_TO_EMAIL`   | Inbox that receives messages (default `fayazwali.dev@gmail.com`). |
+| `CONTACT_TO_EMAIL`   | Inbox that receives messages (default `waalishams01@gmail.com`). |
 | `CONTACT_FROM_EMAIL` | Sender address. Must be on a domain you have verified in Resend. |
 | `SITE_URL`           | Canonical origin, e.g. `https://fayazwali.dev`.                |
 

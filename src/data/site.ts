@@ -11,7 +11,11 @@ export const profile = {
     "I build production voice receptionists, autonomous AI agents, and high-throughput web applications with Next.js, FastAPI, and PostgreSQL — replacing manual admin and slow workflows with deterministic automation.",
   shortBio:
     "Full-stack engineer building voice AI receptionists, autonomous agents, and high-throughput web apps with Next.js, FastAPI, and PostgreSQL.",
-  email: "fayazwali.dev@gmail.com",
+  email: "waalishams01@gmail.com",
+  whatsapp: {
+    display: "+90 533 883 0871",
+    href: "https://wa.me/905338830871",
+  },
   availability: "Open to contract, freelance & contract-to-hire",
   availabilityDetail: "30+ hrs/week",
   locations: [

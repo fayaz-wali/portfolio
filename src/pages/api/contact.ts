@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, RESEND_API_KEY } from "astro:env/server";
+import { profile } from "@/data/site";
 
 // The only on-demand route: deployed as a Vercel function.
 export const prerender = false;
@@ -20,7 +21,9 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   // Reject cross-site form posts (CSRF / spam relays). Same-origin browsers always send Origin on POST.
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) {
-    return new Response("Forbidden", { status: 403 });
+    return wantsJson
+      ? respond(403, { ok: false, error: "Forbidden request origin." })
+      : new Response("Forbidden", { status: 403 });
   }
 
   let form: FormData;
@@ -53,9 +56,11 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     console.error("[contact] RESEND_API_KEY is not set; message not sent.");
     return respond(503, {
       ok: false,
-      error: "The contact form isn't configured yet. Please email me directly.",
+      error: `The contact form isn't configured yet. Please email me directly at ${profile.email}.`,
     });
   }
+
+  const recipient = CONTACT_TO_EMAIL?.trim() || profile.email;
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -66,7 +71,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
       },
       body: JSON.stringify({
         from: CONTACT_FROM_EMAIL,
-        to: [CONTACT_TO_EMAIL],
+        to: [recipient],
         reply_to: email,
         subject: `Portfolio enquiry from ${name}`,
         text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
@@ -75,11 +80,17 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 
     if (!res.ok) {
       console.error("[contact] Resend rejected the message:", res.status, await res.text());
-      return respond(502, { ok: false, error: "The message couldn't be delivered. Please email me directly." });
+      return respond(502, {
+        ok: false,
+        error: `The message couldn't be delivered. Please email me directly at ${profile.email}.`,
+      });
     }
   } catch (err) {
     console.error("[contact] Resend request failed:", err);
-    return respond(502, { ok: false, error: "The message couldn't be delivered. Please email me directly." });
+    return respond(502, {
+      ok: false,
+      error: `The message couldn't be delivered. Please email me directly at ${profile.email}.`,
+    });
   }
 
   return respond(200, { ok: true });
