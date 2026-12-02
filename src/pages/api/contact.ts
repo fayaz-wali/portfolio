@@ -2,8 +2,8 @@ import type { APIRoute } from "astro";
 import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, RESEND_API_KEY } from "astro:env/server";
 import { profile } from "@/data/site";
 
-// Static GitHub Pages builds cannot run on-demand SSR routes without a server adapter.
-export const prerender = true;
+// The only on-demand route: deployed as a Vercel function.
+export const prerender = false;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

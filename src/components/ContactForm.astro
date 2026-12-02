@@ -150,15 +150,21 @@ import { profile } from "@/data/site";
           body: new FormData(form),
           headers: { Accept: "application/json" },
         });
-        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string | { message?: unknown };
+        };
         if (res.ok && data.ok) {
           form.reset();
           show("Thanks — your message is in. I'll reply by email.", true);
         } else {
-          show(
-            data.error ?? `Something went wrong. Please email me directly${fallbackEmail ? ` at ${fallbackEmail}` : ""}.`,
-            false,
-          );
+          const errorMessage =
+            typeof data.error === "string"
+              ? data.error
+              : typeof data.error?.message === "string"
+                ? data.error.message
+                : `Something went wrong. Please email me directly${fallbackEmail ? ` at ${fallbackEmail}` : ""}.`;
+          show(errorMessage, false);
         }
       } catch {
         show(
