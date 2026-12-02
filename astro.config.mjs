@@ -2,14 +2,11 @@
 import { defineConfig, envField } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   site: "https://fayazwali.com",
-  // Everything is prerendered to static HTML; only /api/contact runs as a function.
   output: "static",
-  adapter: vercel(),
   trailingSlash: "never",
   integrations: [mdx(), sitemap({ filter: (page) => !page.includes("/contact/") })],
   build: {
